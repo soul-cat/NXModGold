@@ -37,13 +37,16 @@ hook 体内只做指针比较（`IsToolEquipped` 每帧被问很多次，不能�
 
 ## 资产
 
-| 文件 | SHA-256 |
-|---|---|
-| `SilksongHUD-v1.0.11.zip` | `DB557338DC3586A7DD99DFD93468CCA97BDA3E77C1EC028D8A85016EC51A679B` |
-| `SilksongHUD-v1.0.11-tomod.zip`（TOMOD 用） | `276EC2DF0E19F17A0F62AADE699DE2C6CBBEEF8635CC92FA53AA3C01CF8420B5` |
-| `SilksongSkin-coexist.zip`（沿用 v1.0.8） | `B3F1AE4DD30047EE38083682B080FC17588B4C240AAC484DE132C602B9C6ED7B` |
+GitHub 发布页只挂标准包（和 v1.0.9 / v1.0.10 一致）：
 
-> v1.0.11 的 `main.npdm` 与 v1.0.10 逐字节相同（union npdm），皮肤共存包不用重发。
+| 文件 | 位置 | SHA-256 |
+|---|---|---|
+| `SilksongHUD-v1.0.11.zip` | 本页 Release 资产 | `DB557338DC3586A7DD99DFD93468CCA97BDA3E77C1EC028D8A85016EC51A679B` |
+| `SilksongHUD-v1.0.11-tomod.zip` | 只发到 TOMOD 商店 | `276EC2DF0E19F17A0F62AADE699DE2C6CBBEEF8635CC92FA53AA3C01CF8420B5` |
+| `SilksongSkin-coexist.zip` | v1.0.8 发布页（自 v1.0.8 未变） | `B3F1AE4DD30047EE38083682B080FC17588B4C240AAC484DE132C602B9C6ED7B` |
+
+> TOMOD 包与标准包的 `subsdk9` / `main.npdm` 逐字节相同，只是压缩包内目录结构不同。
+> v1.0.11 的 `main.npdm` 与 v1.0.10 相同（union npdm），皮肤共存包不用重发。
 > `subsdk9` SHA-256：`70A64A5872B5AFAB39B7383B9B2E96690BF77EAA0B126ADD457269D212D546E6`。
 
 ## 验证

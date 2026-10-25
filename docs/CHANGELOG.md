@@ -291,8 +291,8 @@ make -C tests test    → 全部通过（toggles 默认值 / 选项行键断言�
 
 ### release: v1.0.11
 
-- GitHub 发布包：`work/release/SilksongHUD-v1.0.11.zip`，SHA-256
+- GitHub 发布页只挂标准包：`work/release/SilksongHUD-v1.0.11.zip`，SHA-256
   `DB557338DC3586A7DD99DFD93468CCA97BDA3E77C1EC028D8A85016EC51A679B`。
-- TOMOD 包：`work/tomod/SilksongHUD-v1.0.11-tomod.zip`，SHA-256
+- TOMOD 包只发商店：`work/tomod/SilksongHUD-v1.0.11-tomod.zip`，SHA-256
   `276EC2DF0E19F17A0F62AADE699DE2C6CBBEEF8635CC92FA53AA3C01CF8420B5`。
-- `main.npdm` 与 v1.0.10 相同，皮肤共存包继续沿用，不用重发。
+- `main.npdm` 与 v1.0.10 相同，皮肤共存包继续沿用 v1.0.8 发布页上的那份，不用重发。
