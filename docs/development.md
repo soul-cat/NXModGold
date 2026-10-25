@@ -30,7 +30,8 @@ Atmosphère 的金手指 VM 只能读写内存，没有绘图能力；血条和�
   ├─ PlayMakerGUI.OnGUI              Repaint 事件里用 Unity IMGUI 画 BOSS 条 / 敌人血条 / 飘字 / 开关面板
   ├─ GameMap.SetupMapMarkers         开图时刷新收集物标记
   │  GameMap.EnableUnlockedAreas     （两处都刷新，见 HANDOFF）
-  ├─ UIManager.UIGoToGameOptionsMenu 打开「选项 → 游戏」前：首次克隆插入七个开关行，之后刷新行上的值
+  ├─ ToolItemManager.IsToolEquipped  指南针 / 磁石骰子常驻：这两件工具一律答「装着」，不占槽位
+  ├─ UIManager.UIGoToGameOptionsMenu 打开「选项 → 游戏」前：首次克隆插入八个开关行，之后刷新行上的值
   ├─ MenuButtonList.SetupActive      页面激活重排导航后，把新增行接进上下导航
   └─ MenuOptionHorizontal.UpdateSetting  左右切换后：是我们的行就改开关、写回 config.ini
 ```

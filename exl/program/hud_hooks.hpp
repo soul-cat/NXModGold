@@ -10,6 +10,7 @@
 
 #include "boss_detect.hpp"
 #include "boss_rush.hpp"
+#include "free_tools.hpp"
 #include "hud_draw.hpp"
 #include "hud_model.hpp"
 #include "lib.hpp"
@@ -91,6 +92,7 @@ HOOK_DEFINE_TRAMPOLINE(CameraLateUpdateHook) {
     } else {
       sshud::toggles::pollInput();
     }
+    sshud::freetools::update(sshud::unity::unscaledTime());
     sshud::hud::scanForBosses(sshud::hud::g_model, sshud::unity::unscaledTime());
     void* gui = sshud::unity::ensurePlayMakerGui();
     if (!s_announced && gui != nullptr) {

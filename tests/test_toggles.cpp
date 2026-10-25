@@ -116,6 +116,7 @@ static void testSettingsDefaultsAndFlip() {
   for (size_t i = 0; i < PANEL_FEATURE_COUNT; ++i) CHECK(settings.isEnabled(static_cast<Feature>(i)));
   CHECK(settings.isEnabled(Feature::QuickPanel));
   CHECK(!settings.isEnabled(Feature::ProtectDelivery));
+  CHECK(settings.isEnabled(Feature::FreeTools));
   settings.flip(Feature::BossBar);
   CHECK(!settings.isEnabled(Feature::BossBar));
   CHECK(settings.isEnabled(Feature::EnemyBars) && settings.isEnabled(Feature::DamageNumbers) &&
@@ -142,6 +143,7 @@ static void testFormatSettingsDefaults() {
       "map_markers=1\n"
       "quick_panel=1\n"
       "protect_delivery=0\n"
+      "free_tools=1\n"
       "start_crest=0\n";
   CHECK(std::strcmp(text, expected) == 0);
   CHECK(length == std::strlen(expected));

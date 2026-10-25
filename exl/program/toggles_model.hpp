@@ -26,7 +26,7 @@ constexpr uint64_t BUTTON_DOWN = 1ull << 15;
 constexpr uint64_t MENU_HOLD = BUTTON_STICK_R;
 
 enum class Feature : uint8_t {
-  EnemyBars, BossBar, DamageNumbers, MapMarkers, QuickPanel, ProtectDelivery, Count, None = Count
+  EnemyBars, BossBar, DamageNumbers, MapMarkers, QuickPanel, ProtectDelivery, FreeTools, Count, None = Count
 };
 constexpr size_t FEATURE_COUNT = static_cast<size_t>(Feature::Count);
 constexpr size_t PANEL_FEATURE_COUNT = 4;  // R3 面板只有四个方向键
@@ -43,6 +43,7 @@ constexpr FeatureInfo FEATURES[FEATURE_COUNT] = {
     {BUTTON_LEFT, "map_markers"},
     {0, "quick_panel"},       // R3 快捷面板本身的开关（关掉后按 R3 不弹面板）
     {0, "protect_delivery"},  // 送货物品不损坏（delivery_guard.hpp）
+    {0, "free_tools"},        // 指南针 / 磁石骰子常驻，不占槽位（free_tools.hpp）
 };
 
 // 新存档起始纹章（start_crest.hpp）：config.ini 里存下标，顺序见 start_crest_model.hpp 的 CREST_IDS
@@ -57,7 +58,7 @@ constexpr size_t CONFIG_LINE_CAPACITY = 64;
 inline const FeatureInfo& infoOf(Feature feature) { return FEATURES[static_cast<size_t>(feature)]; }
 
 struct Settings {
-  bool enabled[FEATURE_COUNT] = {true, true, true, true, true, false};  // 送货保护默认关，其余默认开
+  bool enabled[FEATURE_COUNT] = {true, true, true, true, true, false, true};  // 送货保护默认关，其余默认开
   int32_t startCrest = 0;  // 新存档起始纹章下标，0 = 猎人（游戏原样）
 
   bool isEnabled(Feature feature) const { return enabled[static_cast<size_t>(feature)]; }

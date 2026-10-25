@@ -19,6 +19,7 @@
 #include "hud_theme.hpp"
 #include "map_markers.hpp"
 #include "delivery_guard.hpp"
+#include "free_tools.hpp"
 #include "options_menu.hpp"
 #include "start_crest.hpp"
 
@@ -119,6 +120,7 @@ extern "C" void exl_main(void* x0, void* x1) {
   sshud::map::installHooks();
   sshud::options::installHooks();
   sshud::delivery::installHooks();
+  sshud::freetools::installHooks();
   sshud::crest::installHooks();
   sshud::bossrush::installHooks();
 }

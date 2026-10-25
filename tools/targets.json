@@ -1201,6 +1201,28 @@
       "required": true
     },
     {
+      "name": "TOOLMGR_ISTOOLEQUIPPED",
+      "class": "ToolItemManager",
+      "method": "IsToolEquipped",
+      "signature_contains": "IsToolEquipped(ToolItem tool, ToolEquippedReadSource readSource)",
+      "required": true,
+      "_note": "hook：指南针 / 磁石骰子常驻（free_tools.hpp）。另一重载 IsToolEquipped(string) 只被它自己内部调用"
+    },
+    {
+      "name": "TOOLMGR_GETTOOLBYNAME",
+      "class": "ToolItemManager",
+      "method": "GetToolByName",
+      "required": true,
+      "_note": "按存档里的工具名（\"Compass\" / \"Magnetite Dice\"）取 ToolItem*；管理器未就绪时返回 null"
+    },
+    {
+      "name": "TOOLMGR_INCREMENTVERSION",
+      "class": "ToolItemManager",
+      "method": "IncrementVersion",
+      "required": true,
+      "_note": "ToolStatus 的缓存按 Version 失效；工具常驻生效/关闭各推一次，让缓存的 IsEquipped 立刻重算"
+    },
+    {
       "name": "STRING_SPLIT_CHAR",
       "class": "String",
       "namespace": "System",

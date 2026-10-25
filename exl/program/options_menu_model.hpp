@@ -25,12 +25,16 @@ constexpr int32_t FALLBACK_ON_INDEX = 1;   // 认不出键名时按"0 关 1 开"
 constexpr size_t ROW_COUNT = toggles::FEATURE_COUNT + 1;
 constexpr size_t CREST_ROW = toggles::FEATURE_COUNT;
 
-/// 行标签，顺序同上
-constexpr const char16_t* LABELS_ZH[ROW_COUNT] = {u"小怪血条",    u"BOSS 血条",   u"伤害数字",      u"地图收集物",
-                                                  u"R3 快捷面板", u"送货不损坏", u"新存档起始纹章"};
-constexpr const char16_t* LABELS_EN[ROW_COUNT] = {u"Enemy HP Bars",          u"Boss HP Bar",   u"Damage Numbers",
-                                                  u"Map Collectibles",       u"R3 Quick Panel",
-                                                  u"Unbreakable Deliveries", u"Starting Crest (New Saves)"};
+/// 行标签，顺序同上。数组长度不定死，靠下面的 static_assert 盯住行数（少写一行会静默补 null）
+constexpr const char16_t* LABELS_ZH[] = {u"小怪血条",     u"BOSS 血条",    u"伤害数字",
+                                         u"地图收集物",   u"R3 快捷面板",  u"送货不损坏",
+                                         u"指南针/磁石胸针", u"新存档起始纹章"};
+constexpr const char16_t* LABELS_EN[] = {u"Enemy HP Bars",          u"Boss HP Bar",   u"Damage Numbers",
+                                         u"Map Collectibles",       u"R3 Quick Panel",
+                                         u"Unbreakable Deliveries", u"Compass + Rosary Magnet",
+                                         u"Starting Crest (New Saves)"};
+static_assert(sizeof(LABELS_ZH) / sizeof(LABELS_ZH[0]) == ROW_COUNT, "LABELS_ZH 的行数要和 ROW_COUNT 一致");
+static_assert(sizeof(LABELS_EN) / sizeof(LABELS_EN[0]) == ROW_COUNT, "LABELS_EN 的行数要和 ROW_COUNT 一致");
 
 /// 行在 config.ini 里的键名（也用于克隆行的 GameObject 名）
 inline const char* rowKey(size_t row) {

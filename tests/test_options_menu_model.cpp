@@ -43,7 +43,8 @@ static void testLabels() {
 static void testRowKeys() {
   CHECK(ROW_COUNT == sshud::toggles::FEATURE_COUNT + 1);
   CHECK(std::strcmp(rowKey(0), "enemy_bars") == 0);
-  CHECK(std::strcmp(rowKey(sshud::toggles::FEATURE_COUNT - 1), "protect_delivery") == 0);
+  CHECK(std::strcmp(rowKey(sshud::toggles::FEATURE_COUNT - 2), "protect_delivery") == 0);
+  CHECK(std::strcmp(rowKey(sshud::toggles::FEATURE_COUNT - 1), "free_tools") == 0);
   CHECK(std::strcmp(rowKey(CREST_ROW), "start_crest") == 0);
 }
 

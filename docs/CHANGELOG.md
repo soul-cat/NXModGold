@@ -266,3 +266,33 @@ make -C tests test                        → 全部通过
 - TOMOD 包：`work/tomod/SilksongHUD-v1.0.10-tomod.zip`，SHA-256
   `17CFC633B8CB69EFAAA80A13D3C66563115697CCB0A28BD2C02D6C73B7998D19`。
 - `main.npdm` 与 v1.0.9 相同，皮肤共存包继续沿用，不用重发。
+
+### feat(tools): 指南针与磁石胸针常驻（v1.0.11）
+
+- 新增开关 `free_tools`（原生选项页第七行，默认开）：指南针与磁石胸针的效果一直生效，
+  不占工具槽位、不写存档。
+- 实现：hook `ToolItemManager.IsToolEquipped(ToolItem, ToolEquippedReadSource)`，
+  只对 `GetToolByName("Compass" / "Rosary Magnet")` 解析到的两个 ToolItem 答「装着」，
+  其余入参原样返回；工具指针在存档加载后解析一次并缓存，hook 体内不做托管分配。
+- 生效 / 关闭时推一次 `ToolItemManager.IncrementVersion()`，让 `ToolStatus` 缓存立即重算
+  （磁石胸针的吸附判定走缓存）。
+- 选项页注入行数 7 → 8；标签数组加 `static_assert` 盯住行数。
+- 首版误把「磁石骰子」`Magnetite Dice`（幸运倍率）当成吸念珠的工具，实机反馈后改为
+  `Rosary Magnet` 并复测通过。
+
+**验证**
+
+```
+make -C exl           → 构建通过（无警告）
+make -C tests test    → 全部通过（toggles 默认值 / 选项行键断言已同步）
+```
+
+实机：指南针标记、念珠自动吸附均正常。
+
+### release: v1.0.11
+
+- GitHub 发布包：`work/release/SilksongHUD-v1.0.11.zip`，SHA-256
+  `DB557338DC3586A7DD99DFD93468CCA97BDA3E77C1EC028D8A85016EC51A679B`。
+- TOMOD 包：`work/tomod/SilksongHUD-v1.0.11-tomod.zip`，SHA-256
+  `276EC2DF0E19F17A0F62AADE699DE2C6CBBEEF8635CC92FA53AA3C01CF8420B5`。
+- `main.npdm` 与 v1.0.10 相同，皮肤共存包继续沿用，不用重发。
