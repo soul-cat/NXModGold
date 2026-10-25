@@ -126,7 +126,7 @@ make -C exl
 打包发布用的 zip（解压到 SD 根目录或交给 NX-Mod-Manager 均可，作者 cool）：
 
 ```bash
-./tools/70-package-release.sh 1.0.9   # → work/release/SilksongHUD-v1.0.9.zip
+./tools/70-package-release.sh 1.0.10  # → work/release/SilksongHUD-v1.0.10.zip
 ```
 
 皮肤共存包（需要原始皮肤包与 union npdm）：

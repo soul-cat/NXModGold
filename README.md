@@ -2,7 +2,7 @@
 
 在已破解的 Nintendo Switch 上，为《空洞骑士：丝之歌》补上 PC 端 mod 才有的 HUD 与地图功能。
 
-[**下载 v1.0.9**](https://github.com/soul-cat/NXModGold/releases/tag/v1.0.9) · Switch 1 + Atmosphère · 仅支持游戏 v1.0.3
+[**下载 v1.0.10**](https://github.com/soul-cat/NXModGold/releases/tag/v1.0.10) · Switch 1 + Atmosphère · 仅支持游戏 v1.0.3
 
 | 目标游戏 | Hollow Knight: Silksong **v1.0.3** |
 |---|---|

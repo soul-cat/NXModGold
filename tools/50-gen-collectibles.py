@@ -36,6 +36,7 @@ DEFAULT_SOURCE_DIR = REPO_ROOT / "work" / "completionist"
 DEFAULT_DUMP = REPO_ROOT / "work" / "il2cpp" / "dump.cs"
 DEFAULT_OUT = REPO_ROOT / "exl" / "program" / "collectibles.gen.h"
 CONTRACT = REPO_ROOT / "exl" / "program" / "map_markers_data.hpp"
+MAX_FLAG_RULES = 2  # 与 map_markers_data.hpp 的 COLLECTIBLE_FLAG_RULES 一致（selftest 核对）
 DATA_PREFIX = "CompletionistMap/"
 
 RE_PD_CLASS = re.compile(r"^public class PlayerData\b")
@@ -59,6 +60,7 @@ class Entry:
     icon_scale: float
     item_check: str
     item_name: str
+    flags: tuple[tuple[int, bool], ...]
 
 
 def load_json(source: Path, name: str) -> object:
@@ -131,8 +133,19 @@ def resolve(candidates: list[rules.Candidate], scenes: dict[str, dict], pd_field
             reason = "缺场景尺寸" if size is None else "dump.cs 里没有该 PlayerData bool"
             skipped.append(f"{c.source}: {reason}: {c.scene}/{c.persistent_id}")
             continue
+        flags: list[tuple[int, bool]] = []
+        for field, hide_when_true in c.flags:
+            flag_offset = pd_fields.get(field, -1)
+            if flag_offset < 0:
+                skipped.append(f"{c.source}: dump.cs 里没有条件 bool {field}: {c.scene}/{c.persistent_id}")
+                continue
+            flags.append((flag_offset, hide_when_true))
+        if len(flags) > MAX_FLAG_RULES:
+            skipped.append(f"{c.source}: 条件超过 {MAX_FLAG_RULES} 个，丢弃其余: {c.scene}/{c.persistent_id}")
+            flags = flags[:MAX_FLAG_RULES]
         entries[key] = Entry(c.scene, c.persistent_id, c.kind, c.check, c.threshold, offset, c.x, c.y,
-                             float(size["Width"]), float(size["Height"]), *rules.icon_for(c), c.item_check, c.item_name)
+                             float(size["Width"]), float(size["Height"]), *rules.icon_for(c), c.item_check, c.item_name,
+                             tuple(flags))
     kind_order = {name: i for i, name in enumerate(rules.KIND_NAMES)}
     return sorted(entries.values(), key=lambda e: (kind_order[e.kind], e.scene, e.x, e.y, e.persistent_id))
 
@@ -150,12 +163,18 @@ def c_string(text: str) -> str:
     return '"' + "".join(parts) + '"'
 
 
+def render_flags(e: Entry) -> str:
+    rules = list(e.flags) + [(0, False)] * (MAX_FLAG_RULES - len(e.flags))
+    body = ", ".join(f"{{0x{offset:X}, {1 if hide else 0}}}" for offset, hide in rules)
+    return "{" + body + "}"
+
+
 def render_row(e: Entry) -> str:
     return (
         f"    {{{c_string(e.scene)}, {c_string(e.persistent_id)}, CollectibleKind::{e.kind}, CheckKind::{e.check}, "
         f"{e.threshold}, 0x{e.pd_offset:X}, {e.x:.3f}f, {e.y:.3f}f, {e.scene_width:.1f}f, {e.scene_height:.1f}f, "
         f"IconSource::{e.icon_source}, {c_string(e.icon_name)}, {e.icon_scale:.3f}f, "
-        f"ItemCheck::{e.item_check}, {c_string(e.item_name)}}},"
+        f"ItemCheck::{e.item_check}, {c_string(e.item_name)}, {render_flags(e)}}},"
     )
 
 

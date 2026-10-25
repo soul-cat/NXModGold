@@ -224,3 +224,45 @@ README 只保留用户要看的：效果图、功能、安装、操作、皮肤�
 - 两个包的 `exefs/main.npdm` 逐字节相同（`7edba565…`，1612 B），TOMOD 走引用计数，顺序不限。
 - 皮肤作者标注：终焉苍龙（原皮肤）/ nice2cu093（Switch 移植、SilkRuntime）；介绍里写明只改容器布局。
 - HUD 的游戏版本从 `1.0.3` 修正为 `1.0.30000`，与商店其它 Mod 一致。
+
+### fix(map): 已拥有的钥匙与带条件的拾取点不再显示
+
+地图标记之前只查场景持久布尔，导致已经拿到的钥匙、当前不存在的副本仍显示为未收集：
+
+| 位置 | 误报物品 | 原因 |
+|---|---|---|
+| 罪石牢狱左上 | 异端之钥（Slab Key B）战后副本 | 已拥有 `HasSlabKeyB`，且该副本所在分支停用 |
+| 罪石牢狱巢母房 | 叛教之钥（Slab Key C）副本 | 已拥有 `HasSlabKeyC` |
+| 腐殖渠左下 | 叛教之钥（Slab Key C） | 钥匙笼带 `DisableIfTrue=HasSlabKeyC` |
+| 圣歌盟地右侧 | 白愈钥匙 | 拾取点带 `CustomBoolFlag=collectedWardKey`；旧逻辑查的是商店购买标志 |
+| 高塔枢纽 | 摇篮地图 | 已拥有 `HasCradleMap`，`DisableIfTrue` 未处理 |
+
+**改动**
+
+- `map_markers_data.hpp`：`CollectibleEntry` 增加最多 2 条 `PlayerDataFlagRule`（偏移 + 期望值）。
+- `map_collected.hpp`：任一条件成立即视为已收集；先查条件，再走原有主判定 / 物品判定。
+- `50-gen-collectibles.py`：生成时带上
+  - `DisableIfTrue` / `DisableIfFalse`（整条 transform 链）；
+  - 首个 transform 的 `CustomBoolFlag`；
+  - 钥匙类物品的拥有标志（`HasSlabKeyA/B/C`、`collectedWardKey`、`collectedWardBossKey` 等）；
+  - 商店商品的 `PlayerDataTest` 可售条件。
+- 没有任何条件的条目行为不变；条件字段在 `dump.cs` 里找不到时跳过并写进生成报告。
+
+**验证**
+
+```
+./tools/50-gen-collectibles.py selftest   → 32 项全部通过
+make -C exl                               → subsdk9 / main.npdm 构建通过
+make -C tests test                        → 全部通过
+```
+
+用 2026-10-25 10:08 的存档核对：上述 6 个误报全部判定为已收集，念珠炮（确实未拿）仍然显示；
+另外会按第三幕状态隐藏 5 个旧念珠串、2 个旧念珠石。尚未实机验证。
+
+### release: v1.0.10
+
+- GitHub 发布包：`work/release/SilksongHUD-v1.0.10.zip`，SHA-256
+  `331369028ED331494595EF94ED9622184AEF6897619AAD0C8F8C222D3C939090`。
+- TOMOD 包：`work/tomod/SilksongHUD-v1.0.10-tomod.zip`，SHA-256
+  `17CFC633B8CB69EFAAA80A13D3C66563115697CCB0A28BD2C02D6C73B7998D19`。
+- `main.npdm` 与 v1.0.9 相同，皮肤共存包继续沿用，不用重发。

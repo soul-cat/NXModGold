@@ -62,6 +62,16 @@ enum class IconSource : uint8_t {
   CollectableItem,  // CollectableItemManager.GetItemByName(iconName).GetCollectionIcon()
 };
 
+/// PlayerData 上的附加显隐条件（DisableIfTrue / DisableIfFalse / 拾取点的 CustomBoolFlag）。
+/// offset 为 0 表示空槽；hideWhenTrue 为真时该 bool 为 true 即视为已收集，否则为 false 时视为已收集。
+struct PlayerDataFlagRule {
+  uint32_t offset;
+  uint8_t hideWhenTrue;
+  uint8_t _padding[3];
+};
+
+constexpr size_t COLLECTIBLE_FLAG_RULES = 2;
+
 struct CollectibleEntry {
   const char* scene;          // 场景名，如 "Crawl_02"（定位用；PlayerDataBool 也要）
   const char* persistentId;   // SceneData 条目 Id（PlayerDataBool 时为字段名，仅日志用）
@@ -78,6 +88,7 @@ struct CollectibleEntry {
   float iconScale;            // 标记的 localScale
   ItemCheck itemCheck;
   const char* itemName;       // ItemCheck 用：ToolItem / CollectableRelic 的名字（None 时为空串）
+  PlayerDataFlagRule flags[COLLECTIBLE_FLAG_RULES];  // 任一条件成立都隐藏（已拿到 / 当前不存在）
 };
 
 struct Tint {

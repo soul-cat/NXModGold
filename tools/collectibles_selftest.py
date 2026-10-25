@@ -13,9 +13,10 @@ import collectibles_tables as tables
 SCENE_SIZES = {"Crawl_02": (30, 150), "Crawl_09": (40, 60), "Tut_01": (80, 40), "Ward_04": (50, 50),
                "Ward_01": (60, 60), "Dust_12": (70, 30), "Arborium_08": (90, 90), "Bonetown": (120, 80),
                "Hang_01": (100, 50), "Bone_16": (60, 40), "Crawl_01": (50, 50), "Hang_10": (92, 48),
-               "Dust_06": (30, 190)}
+               "Dust_06": (30, 190), "Aqueduct_04": (185, 60), "Hang_17b": (55, 21)}
 PD_FIELDS = {"SavedFlea_Dust_12": 0x81A, "tamedGiantFlea": 0x774, "HasWardMap": 0x2F9,
-             "PurchasedBonebottomHeartPiece": 0x396, "CollectedDustCageKey": 0x7A0}
+             "PurchasedBonebottomHeartPiece": 0x396, "CollectedDustCageKey": 0x7A0,
+             "HasSlabKeyC": 0x67D, "defeatedSongChevalierBoss": 0x123}
 FAKE_DUMP = """// Namespace:
 public class PlayerData : PlayerDataBase // TypeDefIndex: 1
 {
@@ -30,7 +31,9 @@ def _hierarchy(scene: str, *chain: tuple[str, float, float], **controls: object)
         {"LocalPosition": {"X": x, "Y": y},
          "Controls": {"Name": name, "Enabled": controls.get("enabled", True),
                       "Persistent": controls.get("persistent", True), "PlayerDataTests": controls.get("tests", []),
-                      "CustomBoolFlag": controls.get("custom_bool", "")}}
+                      "CustomBoolFlag": controls.get("custom_bool", ""),
+                      "DisableIfTrue": controls.get("disable_true", ""),
+                      "DisableIfFalse": controls.get("disable_false", "")}}
         for name, x, y in chain
     ]
     return {"CleanScenePath": scene, "ActualScenePath": f"A/{scene}.unity", "BundleName": "", "Transforms": transforms}
@@ -64,6 +67,9 @@ def _persistent_bools() -> list[dict]:
         _bool("Collectable Item Pickup - Purse", "Crawl_01", "Dead Mans Purse", tests=purse_or_satchel),
         _bool("Collectable Item Pickup - Satchel", "Crawl_01", "Shell Satchel", tests=purse_or_satchel),
         steel_heart,
+        # 与真实数据同型：钥匙副本由 PlayerData 的拥有标志控制；次席戍卫的拾取点要打完 BOSS 才出现
+        _bool("Collectable Item Pickup Slab Key", "Aqueduct_04", "Slab Key C", disable_true="HasSlabKeyC"),
+        _bool("Collectable Item Pickup", "Hang_17b", "Reserve Bind", disable_false="defeatedSongChevalierBoss"),
         _bool("Silk Spool", "Nowhere", details="Bob"),  # 缺场景尺寸
     ]
 
@@ -119,6 +125,8 @@ def _expectations() -> dict[tuple[str, str], tuple[str, str, int]]:
         ("Arborium_08", "tamedGiantFlea"): ("Flea", "PlayerDataBool", 0x774),
         ("Hang_01", "rosary_string_small"): ("Rosary", "PersistentIntAtLeast", 1),
         ("Bone_16", "Geo Rock 1"): ("Rosary", "GeoRockDepleted", 0),
+        ("Aqueduct_04", "Collectable Item Pickup Slab Key"): ("Collectable", "PersistentBool", 0),
+        ("Hang_17b", "Collectable Item Pickup"): ("Collectable", "PersistentBool", 0),
     }
 
 
@@ -142,9 +150,13 @@ def _check_entries(gen: ModuleType) -> list[tuple[bool, str]]:
                    "只有工具 / 遗物带物品判定（名字取 ActualItemId）"))
     checks.append((any("缺场景尺寸: Nowhere/Silk Spool" in s for s in skipped), "缺尺寸的应被跳过并报告"))
     checks.append((any(s.endswith(": Compass") for s in skipped), "无 PlayerData bool 的商品应被跳过并报告"))
+    slab = got.get(("Aqueduct_04", "Collectable Item Pickup Slab Key"))
+    checks.append((slab is not None and slab.flags == ((0x67D, True),), "钥匙拥有标志应作为隐藏条件"))
+    reserve = got.get(("Hang_17b", "Collectable Item Pickup"))
+    checks.append((reserve is not None and reserve.flags == ((0x123, False),), "DisableIfFalse 应作为隐藏条件"))
     row = ('{"Crawl_02", "Heart Piece", CollectibleKind::MaskShard, CheckKind::PersistentBool, 0, 0x0, '
            '22.250f, 5.000f, 30.0f, 150.0f, IconSource::SpriteName, "Inv_0030_inv_health_backboard_mask_full", '
-           '0.105f, ItemCheck::None, ""},')
+           '0.105f, ItemCheck::None, "", {{0x0, 0}, {0x0, 0}}},')
     checks.append((heart is not None and row in gen.render_header(entries, "fixture.zip"), "输出行格式"))
     return checks
 
@@ -165,6 +177,9 @@ def _check_misc(gen: ModuleType) -> list[tuple[bool, str]]:
         checks.append((_enum_names(text, "CollectibleKind") == rules.KIND_NAMES, "KIND_NAMES 与契约同序"))
         checks.append((_enum_names(text, "CheckKind") == rules.CHECK_NAMES, "CHECK_NAMES 与契约同序"))
         checks.append((_enum_names(text, "ItemCheck") == rules.ITEM_CHECK_NAMES, "ITEM_CHECK_NAMES 与契约同序"))
+        flag_rules = re.search(r"COLLECTIBLE_FLAG_RULES\s*=\s*(\d+)", text)
+        checks.append((flag_rules is not None and int(flag_rules.group(1)) == gen.MAX_FLAG_RULES,
+                       "COLLECTIBLE_FLAG_RULES 与生成器一致"))
         sources = {source for source, _, _ in tables.KIND_ICONS.values()}
         checks.append((sources <= set(_enum_names(text, "IconSource")), "KIND_ICONS 的 IconSource 都在契约里"))
     checks.append((set(tables.KIND_ICONS) == set(rules.KIND_NAMES), "每个分类都有图标"))

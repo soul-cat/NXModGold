@@ -9,10 +9,25 @@ from collections.abc import Iterator
 
 import collectibles_tables as tables
 from collectibles_rules import (CURRENCY_KINDS, Candidate, first_name, is_steel_soul_only, item_fields, item_kind,
-                                make_candidate, saved_check, sprite_name)
+                                make_candidate, merge_flags, owner_flags, saved_check, sprite_name)
 
 UNEXPRESSIBLE = "判定只能靠运行时物品状态（ToolItem/Materium/Memento 等），4 种 CheckKind 无法表达"
 KEY_ITEMS_EXCLUDED = frozenset({"Ward Key", "Simple Key", "Dock Demo Key"})
+
+
+def shop_availability_flags(item: dict) -> tuple[tuple[str, bool], ...]:
+    """商品 PlayerDataTest 是可售条件：条件不成立时商品不会出现，标记也不该显示。
+
+    只处理布尔测试（TestType 0）：BoolValue=false 时"条件成立"= 该 bool 为 false，
+    所以该 bool 为 true 就隐藏；BoolValue=true 时反之。
+    """
+    flags: list[tuple[str, bool]] = []
+    for test in item.get("PlayerDataTest") or []:
+        field = test.get("FieldName") or ""
+        if not field or test.get("TestType", 0) != 0:
+            continue
+        flags.append((field, not bool(test.get("BoolValue"))))
+    return tuple(flags)
 
 
 def item_sheets(locations: list[dict]) -> dict[str, str]:
@@ -44,7 +59,7 @@ def from_item_locations(locations: list[dict], sheets: dict[str, str], skipped: 
             continue
         linked = loc.get("linkedPDBool") or ""
         extra = {"source": "item_locations", "icon": sprite_name(loc.get("TextureAssetPath")),
-                 **item_fields(kind, item, sheets)}
+                 "flags": owner_flags(item), **item_fields(kind, item, sheets)}
         if hierarchy["Transforms"][0]["Controls"]["Persistent"]:
             check, saved_id = saved_check(hierarchy)
             found.append(make_candidate(hierarchy, saved_id, kind, check, **extra))
@@ -78,7 +93,8 @@ def from_fsm_actions(actions: list[dict], sheets: dict[str, str], skipped: list[
             continue
         kind = item_kind(item, sheets)
         found.append(make_candidate(action["Hierarchy"], linked, kind, "PlayerDataBool", source="item_fsm_actions",
-                                    icon=sprite_name(action.get("TextureAssetPath")), **item_fields(kind, item, sheets)))
+                                    icon=sprite_name(action.get("TextureAssetPath")),
+                                    flags=owner_flags(item), **item_fields(kind, item, sheets)))
     return found
 
 
@@ -127,6 +143,8 @@ def from_shops(owners: list[dict], sheets: dict[str, str], skipped: list[str]) -
                 continue
             found.append(make_candidate(owner["Hierarchy"], flag, kind, "PlayerDataBool", source="shops",
                                         icon=sprite_name(item.get("SpriteTextureName")),
+                                        flags=merge_flags(owner_flags(item["SavedItemId"]),
+                                                          shop_availability_flags(item)),
                                         **item_fields(kind, item["SavedItemId"], sheets)))
     return found
 

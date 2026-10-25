@@ -57,6 +57,53 @@ class Candidate:
     icon: str = ""      # 数据自带的贴图名（TextureAssetPath.SpriteAssetName），没有为空
     item_check: str = "None"  # ITEM_CHECK_NAMES 之一
     item_name: str = ""       # ToolItem / CollectableRelic 的名字（item_check 为 None 时为空）
+    flags: tuple[tuple[str, bool], ...] = ()  # (PlayerData bool 名, hideWhenTrue)：已拥有 / 当前不存在
+
+
+# 钥匙这类"拿到一次就永久拥有"的物品：真实状态在 PlayerData 的专用 bool 上，
+# 而不是每个场景副本自己的持久布尔（Slab 三把钥匙、白愈钥匙都会有多份摆放）。
+OWNER_FLAGS: dict[str, str] = {
+    "Slab Key A": "HasSlabKeyA",
+    "Slab Key B": "HasSlabKeyB",
+    "Slab Key C": "HasSlabKeyC",
+    "Ward Key": "collectedWardKey",
+    "Ward Boss Key": "collectedWardBossKey",
+    "Dock Demo Key": "CollectedDockDemoKey",
+    "Architect Key": "PurchasedArchitectKey",
+}
+
+
+def owner_flags(item_id: str) -> tuple[tuple[str, bool], ...]:
+    flag = OWNER_FLAGS.get(item_id)
+    return ((flag, True),) if flag else ()
+
+
+def merge_flags(*groups: tuple[tuple[str, bool], ...]) -> tuple[tuple[str, bool], ...]:
+    """按字段名去重；同一字段同时出现 hideWhenTrue / hideWhenFalse 时以 hideWhenTrue 为准。"""
+    merged: dict[str, bool] = {}
+    for group in groups:
+        for field, hide_when_true in group:
+            if not field:
+                continue
+            if field not in merged or hide_when_true:
+                merged[field] = hide_when_true
+    return tuple(merged.items())
+
+
+def hierarchy_flags(hierarchy: dict) -> tuple[tuple[str, bool], ...]:
+    """拾取点自身与祖先链上的显隐条件。
+
+    - DisableIfTrue / DisableIfFalse：条件成立时物体不存在（钥匙笼、次席戍卫等）。
+    - 只看首个 transform 的 CustomBoolFlag：那是拾取点自己的"已捡起"标志；祖先上的 CustomBoolFlag
+      多半是战斗/事件完成标志，不能当成"物品已拿到"。
+    """
+    transforms = hierarchy["Transforms"]
+    flags: list[tuple[str, bool]] = [(transforms[0]["Controls"].get("CustomBoolFlag") or "", True)]
+    for transform in transforms:
+        controls = transform["Controls"]
+        flags.append((controls.get("DisableIfTrue") or "", True))
+        flags.append((controls.get("DisableIfFalse") or "", False))
+    return merge_flags(tuple(flags))
 
 
 def ci_contains(text: str, pattern: str) -> bool:
@@ -87,6 +134,7 @@ def saved_check(hierarchy: dict) -> tuple[str, str]:
 def make_candidate(hierarchy: dict, persistent_id: str, kind: str, check: str, **extra: object) -> Candidate:
     """extra 可带 scene（覆盖 CleanScenePath）、threshold、source、icon，以及 item_fields() 的结果。"""
     x, y = world_position(hierarchy)
+    extra_flags = tuple(extra.get("flags") or ())  # type: ignore[arg-type]
     return Candidate(
         scene=str(extra.get("scene") or hierarchy["CleanScenePath"]),
         scene_path=hierarchy["ActualScenePath"],
@@ -101,6 +149,7 @@ def make_candidate(hierarchy: dict, persistent_id: str, kind: str, check: str, *
         icon=str(extra.get("icon") or ""),
         item_check=str(extra.get("item_check", "None")),
         item_name=str(extra.get("item_name", "")),
+        flags=merge_flags(hierarchy_flags(hierarchy), extra_flags),
     )
 
 
@@ -314,8 +363,10 @@ def from_persistent_bools(records: list[dict], sheets: dict[str, str]) -> tuple[
             continue
         check, saved_id = saved_check(record["Hierarchy"])
         persistent_id = saved_id if check == "PlayerDataBool" else record["Id"]
+        item_id = record.get("ActualItemId") or record["Details"]
         candidate = make_candidate(record["Hierarchy"], persistent_id, kind, check,
                                    source="persistent_bools", icon=sprite_name(record.get("TextureAssetPath")),
-                                   **item_fields(kind, record.get("ActualItemId") or record["Details"], sheets))
+                                   flags=owner_flags(item_id),
+                                   **item_fields(kind, item_id, sheets))
         (uncounted if is_hidden_from_count(record) else counted).append(candidate)
     return counted, uncounted

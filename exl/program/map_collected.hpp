@@ -57,6 +57,19 @@ inline bool isPlayerDataFlagSet(uint32_t offset) {
   return playerData != nullptr && ui::readField<bool>(playerData, offset);
 }
 
+/// 附加显隐条件：任一规则成立就当作已收集（已拿到，或拾取点当前根本不存在）。
+/// PlayerData 尚未就绪时返回 false，宁可显示也不要漏掉。
+inline bool isHiddenByFlagRules(const CollectibleEntry& entry) {
+  const void* playerData = ui::mainFunction<const void* (*)(const void*)>(PD_GETINSTANCE)(nullptr);
+  if (playerData == nullptr) return false;
+  for (const PlayerDataFlagRule& rule : entry.flags) {
+    if (rule.offset == 0) continue;
+    const bool value = ui::readField<bool>(playerData, rule.offset);
+    if (value == (rule.hideWhenTrue != 0)) return true;
+  }
+  return false;
+}
+
 /// CollectableRelicManager.GetRelicData 的返回值：3 字节 struct 按值放在 w0（AAPCS64 小聚合返回），
 /// 游戏 CollectableRelic.get_IsInInventory 调用点 `and w8, w0, #0x101` 取字节 0 / 1，反汇编核实
 struct RelicSavedData {
@@ -112,9 +125,10 @@ inline bool isPrimaryCollected(const CollectibleEntry& entry, const EntryStrings
   return false;
 }
 
-/// 主判定 || 物品判定（Completionist 同序：先持久布尔，再物品状态）
+/// 附加条件（已拥有 / 拾取点不存在）|| 主判定 || 物品判定（Completionist 同序：先持久布尔，再物品状态）
 inline bool isCollected(const CollectibleEntry& entry, const EntryStrings& strings) {
-  return isPrimaryCollected(entry, strings) || isItemCollected(entry.itemCheck, strings.itemName);
+  return isHiddenByFlagRules(entry) || isPrimaryCollected(entry, strings) ||
+         isItemCollected(entry.itemCheck, strings.itemName);
 }
 
 }  // namespace sshud::map
