@@ -56,6 +56,7 @@ tests/*.dSYM/
 exl/deploy/
 exl/program/offsets.h
 exl/program/collectibles.gen.h
+plugin/source/offsets.h
 tests/test_hud_model
 tests/test_hud_theme
 tests/test_toggles
@@ -63,6 +64,11 @@ tests/test_map_timing
 tests/test_map_refresh_plan
 tests/test_options_menu_model
 tests/test_boss_rush_model
+tests/test_hookplan
+tests/test_layout
+tests/test_reloc
+tests/test_seqlock
+tests/test_tracker
 
 # --- C# 工具产物 ---
 bin/

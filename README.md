@@ -2,9 +2,9 @@
 
 在已破解的 Nintendo Switch 上，为《空洞骑士：丝之歌》补上 PC 端 mod 才有的 HUD 与地图功能。
 
-[**下载 v1.0.11**](https://github.com/soul-cat/NXModGold/releases/tag/v1.0.11) · Switch 1 + Atmosphère · 仅支持游戏 v1.0.3
+[**下载 v1.1.0**](https://github.com/soul-cat/NXModGold/releases/tag/v1.1.0) · Switch 1 + Atmosphère · 仅支持游戏 v1.1.33182
 
-| 目标游戏 | Hollow Knight: Silksong **v1.0.3** |
+| 目标游戏 | Hollow Knight: Silksong **v1.1.33182**（Build ID `CEF8A524ED1F33D8`） |
 |---|---|
 | Title ID | `010013C00E930000` |
 | 平台 | Switch 1（Erista / Mariko）+ Atmosphère；Ryujinx 也能加载同一份产物 |
@@ -32,7 +32,7 @@
 | 敌人血条 | 受过玩家伤害的敌人头顶显示 `hp/maxHp`，最后一次掉血 1.5 秒后隐藏 |
 | 伤害数字 | 受击处飘出红色 `-伤害`，2 秒内上升淡出 |
 | BOSS 血条 | 最大血量 > 105 的敌人改画屏幕底部居中的 BOSS 条，多个向上堆叠；不按时间隐藏。分段加血的 BOSS（如苍白之母）合成整场一条显示 |
-| 皮肤主题 | 检测到皮肤 Mod 时自动切换青蓝配色，血量 65% → 35% 平滑转暗红；没有皮肤时保持原配色 |
+| 皮肤主题 | 检测到皮肤 Mod 时自动切换青蓝配色，血量 65% → 35% 平滑转暗红；没有皮肤时保持原配色（**v1.1.33182 暂不支持皮肤共存**） |
 | 地图收集物 | 571 个（18 类）用游戏自带图标标在快速地图与大地图上；未收集、已买区域地图才显示 |
 | 游戏内开关 | 原生「选项 → 游戏」页末尾八行 + 按住 R3 的快捷面板，共用 `SD:/config/sshud/config.ini` |
 | 送货不损坏 | 信使送货的物品挨打、撞墙、硬着陆、计时、掉进危险地形都不掉耐久 |
@@ -44,7 +44,7 @@
 
 ## 安装
 
-要求：已经跑 Atmosphère 的 Switch，游戏版本 **v1.0.3**（其它版本会自动不生效，不会影响正常游戏）。
+要求：已经跑 Atmosphère 的 Switch，游戏版本 **v1.1.33182**（其它版本会自动不生效，不会影响正常游戏）。
 
 **手动安装**：把发布包里的 `atmosphere/` 解压到 SD 卡根目录，最终文件是
 
@@ -59,9 +59,9 @@ SD:/atmosphere/contents/010013C00E930000/exefs/main.npdm
 
 **卸载**：删除上面的 `exefs/` 目录（同目录的金手指不要动），或在管理器里卸载。
 
-> 想同时用 SilkModLoader 皮肤 Mod，请安装商店里的
-> [丝之歌 × 星见雅皮肤（HUD 共存版）](https://tomod.cn/mods/1661)；
-> 不要用商店里的原始皮肤包。两个包先装哪个都行，详见[皮肤与共存](#皮肤与共存)。
+> **v1.1.33182 暂时不要和皮肤 Mod 一起装。** 新版皮肤运行时仍在适配中，
+> 装上后游戏会在启动阶段退出；本 HUD 单装不受影响。旧版 v1.0.3 的共存方案见
+> [皮肤与共存](#皮肤与共存)。
 
 Ryujinx：右键游戏 →「打开 Atmosphere Mods 目录」，把 `exefs/` 放到 `<该目录>/sshud/exefs/`。
 
@@ -90,12 +90,15 @@ Ryujinx：右键游戏 →「打开 Atmosphere Mods 目录」，把 `exefs/` 放
 
 ## 皮肤与共存
 
-皮肤 Mod（SilkModLoader）与本 Mod 默认会抢同一个 `exefs/subsdk9` 和 `main.npdm`。
-商店里的[共存版皮肤](https://tomod.cn/mods/1661)只改了容器布局：皮肤运行时改名为 `subsdk8` 排在前面，
-HUD 保持 `subsdk9`，两个包共用同一份 union npdm，内容逐字节相同，因此 TOMOD 不会报冲突。
+> **v1.1.33182 暂不支持皮肤共存。** 新版皮肤运行时（subsdk8）和 IPS 已重建，
+> 但实机测试中只要应用 IPS，游戏就会在启动阶段退出；只装皮肤运行时能进游戏，
+> 皮肤也不会生效。因此这一版**只发布 HUD 单装包**，请不要同时安装皮肤 Mod。
+> 旧的 v1.0.3 共存包不能用于新版。
 
-装好后 HUD 会在启动时自动检测皮肤并切换配色，不需要额外设置。换皮肤包或卸载皮肤后重启游戏即可。
-原理与实机验证记录：[docs/coexist-skin.md](docs/coexist-skin.md)。
+v1.0.3 上的共存方案仍保留在仓库里：皮肤运行时改名为 `subsdk8` 排在 HUD 前，
+HUD 保持 `subsdk9`，两个包共用同一份 union npdm。HUD 启动时会检测皮肤模块并切换配色。
+原理与历史验证记录：[docs/coexist-skin.md](docs/coexist-skin.md)；
+新版适配过程与失败原因：[docs/skin-port-1.1.33182.md](docs/skin-port-1.1.33182.md)。
 
 皮肤资源版权归原作者 **终焉苍龙**（B 站）与 Switch 移植者 **nice2cu093**；
 SilkModLoader / SilkRuntime 为 **GPL-2.0**，本项目只提供重新打包工具，未修改皮肤运行时与资源。
@@ -109,6 +112,7 @@ SilkModLoader / SilkRuntime 为 **GPL-2.0**，本项目只提供重新打包工�
 | [HANDOFF.md](HANDOFF.md) | 接手文档：当前状态、实机验证清单、不变量、踩过的坑 |
 | [docs/CHANGELOG.md](docs/CHANGELOG.md) | 版本变更 |
 | [docs/coexist-skin.md](docs/coexist-skin.md) | 皮肤共存方案与验证记录 |
+| [docs/skin-port-1.1.33182.md](docs/skin-port-1.1.33182.md) | v1.1.33182 皮肤运行时重编译、地址表与 IPS 生成 |
 | [docs/tasks/](docs/tasks/) | 研究笔记（IL2CPP、绘制、收集物地图等，含已弃用路线） |
 
 ## 风险

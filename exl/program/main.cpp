@@ -112,8 +112,8 @@ extern "C" void exl_main(void* x0, void* x1) {
               mainModule.m_Text.m_Size);
   if (!verifyBuildId()) return;
   logModuleLayout();
-  // 用来确认实机加载的确实是带主题的这一版（排查/更新时看日志即可）。
-  Logging.Log("[sshud] hud build: theme-v3 (smooth low-hp, no bar name)");
+  // 用来确认实机加载的确实是这一版（排查/更新时看日志即可）。
+  Logging.Log("[sshud] hud build: theme-v4 (game 1.1.33182)");
   sshud::hud::selectThemeAtStartup();
 
   sshud::hud::installHooks();

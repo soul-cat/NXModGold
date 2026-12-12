@@ -47,15 +47,15 @@ $MOD_NAME v$VERSION —— 空洞骑士：丝之歌（Switch）血条与地图�
     重新读档即恢复原样。建议在 4 号位放一个 100% 完成度的存档
     设置保存在 SD:/config/sshud/config.ini，日志在 SD:/config/sshud/log.txt
 
-与皮肤 Mod 共存
-  - 皮肤包（SilkModLoader）请用 release 里的 SilksongSkin-coexist.zip：
-    皮肤模块改名为 exefs/subsdk8，与本 Mod 的 subsdk9 并存，两个包共用同一份 main.npdm。
-  - TOMOD 里先装本 Mod 再装皮肤，或先装皮肤再装本 Mod，都可以。
-  - 不要再用商店里的原始皮肤包，也不要让皮肤 Mod 自动更新。
+与皮肤 Mod 共存（v1.1.33182 暂不支持）
+  - 现有皮肤包的 IPS 按旧 Build ID 命名，新版本不会应用；旧 SilksongSkin-coexist.zip
+    还带 v1.0.3 的 main.npdm，不要装到 v1.1.33182 上。
+  - 等皮肤 IPS 按新 Build ID 更新后，再用新生成的 SilksongSkin-coexist.zip。
+  - HUD 单独安装不受影响。
 
 要求
   - 大气层（Atmosphère）
-  - 游戏版本 v1.0.3（1.0.30000）。其它版本 mod 会自动不生效。
+  - 游戏版本 v1.1.33182（Build ID CEF8A524ED1F33D8）。其它版本 mod 会自动不生效。
 
 安装（二选一）
   - 手动：把 atmosphere 文件夹解压到 SD 卡根目录

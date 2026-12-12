@@ -1,0 +1,148 @@
+diff --git a/source/program/offsets.hpp b/source/program/offsets.hpp
+index 0184ab0..37930e3 100644
+--- a/source/program/offsets.hpp
++++ b/source/program/offsets.hpp
+@@ -39,23 +39,23 @@ struct Il2CppOffsets {
+ };
+ 
+ inline constexpr char kVerifiedMainBuildIdText[] =
+-    "fc9ea4ccc955d5799f37752b2d730b31";
++    "cef8a524ed1f33d8760115f2af05d94c";
+ 
+ inline constexpr Il2CppOffsets kVerifiedIl2CppOffsets = {
+-    .tk2dSpriteCollectionData_InitMaterialIds = 0x5b587b0,
+-    .tk2dSpriteCollectionData_Init = 0x5b58b20,
+-    .imageConversion_LoadImage_ByteArray = 0x6042890,
+-    .imageConversion_LoadImage_Injected = 0x6042820,
+-    .material_get_mainTexture = 0x5f82800,
+-    .material_set_mainTexture = 0x5f82980,
+-    .texture_get_width = 0x5fafd00,
+-    .texture_get_height = 0x5fafe30,
+-    .texture2d_get_format = 0x5fb1ac0,
+-    .object_get_name = 0x5ff4860,
+-    .sprite_get_texture = 0x5f426f0,
+-    .spriteRenderer_set_sprite = 0x5f3f650,
+-    .uiImage_set_sprite = 0x6182740,
+-    .object_get_instance_id = 0x5ff41f0,
++    .tk2dSpriteCollectionData_InitMaterialIds = 0x5f61390,
++    .tk2dSpriteCollectionData_Init = 0x5f61720,
++    .imageConversion_LoadImage_ByteArray = 0x64ca380,
++    .imageConversion_LoadImage_Injected = 0x64ca310,
++    .material_get_mainTexture = 0x6406740,
++    .material_set_mainTexture = 0x64068c0,
++    .texture_get_width = 0x6433cc0,
++    .texture_get_height = 0x6433df0,
++    .texture2d_get_format = 0x6435a80,
++    .object_get_name = 0x6478560,
++    .sprite_get_texture = 0x63c53e0,
++    .spriteRenderer_set_sprite = 0x63c2340,
++    .uiImage_set_sprite = 0x660efc0,
++    .object_get_instance_id = 0x6477ef0,
+ };
+ 
+ /* Offline ABI evidence is recorded in docs/loaded-texture-discovery.md.
+@@ -71,21 +71,21 @@ struct LoadedTextureOffsets {
+ };
+ 
+ inline constexpr LoadedTextureOffsets kLoadedTextureOffsets = {
+-    .initialize_runtime_metadata = 0xa69230,
+-    .texture2d_type_slot = 0x7e09d20,
+-    .type_get_type_from_handle = 0x529a320,
+-    .resources_find_objects_of_type_all = 0x5fd9170,
+-    .gc_handle_get_target_handle = 0x515c2d0,
+-    .gc_handle_get_target = 0x515c390,
+-    .gc_handle_free_handle = 0x515c630,
++    .initialize_runtime_metadata = 0xb22a60,
++    .texture2d_type_slot = 0x84507a0,
++    .type_get_type_from_handle = 0x569f290,
++    .resources_find_objects_of_type_all = 0x645d4c0,
++    .gc_handle_get_target_handle = 0x55625d0,
++    .gc_handle_get_target = 0x5562690,
++    .gc_handle_free_handle = 0x5562930,
+ };
+ 
+ /* GameManager.Update reaches UpdateEngagement once on its normal frame path.
+  * Observe after the original function returns, on Unity's main thread. */
+ inline constexpr hook::HookTarget kGameUpdateCallTarget = {
+     .name = "GameManager::UpdateEngagement frame call-site",
+-    .callSiteOffset = 0x24ab56c,
+-    .originalFunctionOffset = 0x24ab7a0,
++    .callSiteOffset = 0x25d4d3c,
++    .originalFunctionOffset = 0x25d4f70,
+     .expectedInstruction = 0x9400008d,
+     .branchType = hook::BranchType::BL,
+ };
+@@ -98,9 +98,9 @@ inline constexpr hook::HookTarget kGameUpdateCallTarget = {
+  */
+ inline constexpr hook::HookTarget kVerifiedTk2dInitCallTarget = {
+     .name = "tk2dSpriteCollectionData::Init call-site",
+-    .callSiteOffset = 0x5b582a8,
+-    .originalFunctionOffset = 0x5b58b20,
+-    .expectedInstruction = 0x9400021e,
++    .callSiteOffset = 0x5f60e54,
++    .originalFunctionOffset = 0x5f61720,
++    .expectedInstruction = 0x94000233,
+     .branchType = hook::BranchType::BL,
+ };
+ 
+@@ -109,25 +109,25 @@ inline constexpr hook::HookTarget kVerifiedTk2dInitCallTarget = {
+  * external observer; the first one is used here as the runtime bind check. */
+ inline constexpr hook::HookTarget kVerifiedMaterialSetMainTextureCallTarget = {
+     .name = "Material::set_mainTexture call-site",
+-    .callSiteOffset = 0x5b58f60,
+-    .originalFunctionOffset = 0x5f82980,
+-    .expectedInstruction = 0x9410a688,
++    .callSiteOffset = 0x5f61b84,
++    .originalFunctionOffset = 0x64068c0,
++    .expectedInstruction = 0x9412934f,
+     .branchType = hook::BranchType::BL,
+ };
+ 
+ inline constexpr hook::HookTarget kVerifiedSpriteRendererSetSpriteCallTarget = {
+     .name = "SpriteRenderer::set_sprite call-site",
+-    .callSiteOffset = 0x21acb98,
+-    .originalFunctionOffset = 0x5f3f650,
+-    .expectedInstruction = 0x94f64aae,
++    .callSiteOffset = 0x227bb38,
++    .originalFunctionOffset = 0x63c2340,
++    .expectedInstruction = 0x95051a02,
+     .branchType = hook::BranchType::BL,
+ };
+ 
+ inline constexpr hook::HookTarget kVerifiedUIImageSetSpriteCallTarget = {
+     .name = "UI.Image::set_sprite call-site",
+-    .callSiteOffset = 0x21acc54,
+-    .originalFunctionOffset = 0x6182740,
+-    .expectedInstruction = 0x94ff56bb,
++    .callSiteOffset = 0x227bbf4,
++    .originalFunctionOffset = 0x660efc0,
++    .expectedInstruction = 0x950e4cf3,
+     .branchType = hook::BranchType::BL,
+ };
+ 
+@@ -136,9 +136,9 @@ inline constexpr hook::HookTarget kVerifiedUIImageSetSpriteCallTarget = {
+  * are applied before the sprite is handed to its consumer. */
+ inline constexpr hook::HookTarget kVerifiedSpriteAtlasGetSpriteCallTarget = {
+     .name = "SpriteAtlas::GetSprite call-site",
+-    .callSiteOffset = 0x5e95a60,
+-    .originalFunctionOffset = 0x6031a00,
+-    .expectedInstruction = 0x94066fe8,
++    .callSiteOffset = 0x6316e70,
++    .originalFunctionOffset = 0x64b92d0,
++    .expectedInstruction = 0x94068918,
+     .branchType = hook::BranchType::BL,
+ };
+ 
+diff --git a/source/skin/skin_loader.cpp b/source/skin/skin_loader.cpp
+index 4360bbf..c8dc5a8 100644
+--- a/source/skin/skin_loader.cpp
++++ b/source/skin/skin_loader.cpp
+@@ -69,7 +69,7 @@ bool MainBuildIdMatches(const exl::util::ModuleInfo& module) {
+     constexpr std::uint32_t kGnuBuildIdNote = 3;
+     constexpr std::size_t kNoteHeaderSize = 12;
+     constexpr char kExpected[] =
+-        "fc9ea4ccc955d5799f37752b2d730b31";
++        "cef8a524ed1f33d8760115f2af05d94c";
+ 
+     const auto start = module.m_Rodata.m_Start;
+     const auto size = module.m_Rodata.m_Size;

@@ -1,3 +1,19 @@
+diff --git a/Il2CppDumper/ExecutableFormats/NSO.cs b/Il2CppDumper/ExecutableFormats/NSO.cs
+index 4d964d8..b5c3dbd 100644
+--- a/Il2CppDumper/ExecutableFormats/NSO.cs
++++ b/Il2CppDumper/ExecutableFormats/NSO.cs
+@@ -82,7 +82,10 @@ namespace Il2CppDumper
+             {
+                 Position = header.TextSegment.FileOffset + 4;
+                 var modOffset = ReadUInt32();
+-                Position = header.TextSegment.FileOffset + modOffset + 4;
++                // modOffset 是 MOD0 模块头的 RVA（不是相对 .text 文件偏移）。
++                // 用 MapVATR 换算到扁平镜像里的文件位置再读，否则段间有空隙时
++                // （Silksong v1.1 的 rodata 比 text 末尾高 0x54）会读到垃圾值。
++                Position = MapVATR(modOffset) + 4;
+                 var dynamicOffset = ReadUInt32() + modOffset;
+                 var bssStart = ReadUInt32();
+                 var bssEnd = ReadUInt32();
 diff --git a/Il2CppDumper/Outputs/Il2CppDecompiler.cs b/Il2CppDumper/Outputs/Il2CppDecompiler.cs
 index a3cfe3d..b323ca8 100644
 --- a/Il2CppDumper/Outputs/Il2CppDecompiler.cs

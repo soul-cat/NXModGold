@@ -1,0 +1,45 @@
+{
+  "gameVersion": "1.1.33182",
+  "buildId": "CEF8A524ED1F33D8760115F2AF05D94C",
+  "moduleDelta": "0x90AF000",
+  "nsoHeaderSize": "0x100",
+  "textSize": "0x06949FAC",
+  "targets": [
+    {
+      "key": "tk2d",
+      "functionRva": "0x5F61720",
+      "hookSymbol": "Tk2dInitExternalHook",
+      "expectedCount": 1
+    },
+    {
+      "key": "material",
+      "functionRva": "0x64068C0",
+      "hookSymbol": "MaterialSetMainTextureExternalHook",
+      "expectedCount": 2
+    },
+    {
+      "key": "spriteRenderer",
+      "functionRva": "0x63C2340",
+      "hookSymbol": "SpriteRendererSetSpriteExternalHook",
+      "expectedCount": 105
+    },
+    {
+      "key": "uiImage",
+      "functionRva": "0x660EFC0",
+      "hookSymbol": "UIImageSetSpriteExternalHook",
+      "expectedCount": 64
+    },
+    {
+      "key": "spriteAtlas",
+      "functionRva": "0x64B92D0",
+      "hookSymbol": "SpriteAtlasGetSpriteExternalHook",
+      "expectedCount": 1
+    },
+    {
+      "key": "gameUpdate",
+      "functionRva": "0x25D4F70",
+      "hookSymbol": "GameUpdateExternalHook",
+      "expectedCount": 1
+    }
+  ]
+}

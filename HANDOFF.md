@@ -7,7 +7,7 @@
 
 ## 一句话
 
-《空洞骑士：丝之歌》Switch 版（v1.0.3，Build ID `FC9EA4CCC955D579`）的 exlaunch mod：
+《空洞骑士：丝之歌》Switch 版（v1.1.33182，Build ID `CEF8A524ED1F33D8`）的 exlaunch mod：
 `subsdk9` + 修补过的 `main.npdm` 经 Atmosphère exefs 注入，在游戏进程内 hook IL2CPP 方法，
 用 Unity IMGUI 画敌人血条 / BOSS 条 / 伤害数字，克隆游戏自己的地图标记画收集物。
 这是唯一的路线；早期的 SaltyNX 插件 + Tesla overlay 路线已删除。
@@ -15,6 +15,12 @@
 ---
 
 ## 当前状态
+
+> 2026-12-12：v1.1.33182 的 HUD 已实机验证：能进游戏，菜单、小怪血条与伤害记录正常；
+> 新增 Barnacle Bay 内容尚未实机验证（静态分析见 `docs/release-v1.1.0.md`）。
+> **皮肤共存暂不可用**：只装皮肤模块能进游戏但皮肤不生效，加 IPS 会在启动阶段退出，
+> 因此 v1.1.0 只发布 HUD 单装包。下面「实机已验证」中与皮肤相关的记录来自 v1.0.3
+> （Build ID `FC9EA4CCC955D579`）。
 
 ### 实机已验证
 
@@ -70,6 +76,12 @@ TOMOD 的规则是「同路径 + 不同内容才冲突，内容相同走引用�
 细节、脚本与验证记录：`docs/coexist-skin.md`、`tools/85-repack-skin-coexist.py`。
 不要用商店里的原始皮肤包，也不要让皮肤 Mod 自动更新。
 
+> **v1.1.33182 皮肤共存（实验包）**：已用 SilkRuntime v1.1.0 源码重编译 `subsdk8`，
+> 并按新 dump/main 重算 IPS；新模块基址推导为 `main + 0x90AF000`（旧 `0x8A3A000`）。
+> 产物：`work/release/SilksongSkin-coexist-v1.1.33182.zip`，**尚未实机验证**。
+> 地址表、IPS 生成与复现步骤见 `docs/skin-port-1.1.33182.md`。
+> 旧的 `SilksongSkin-coexist.zip` 仍不能用于 v1.1.33182。
+
 ### 皮肤主题实现
 
 - `hud_theme_model.hpp`：默认/皮肤两套调色板；`LOW_HEALTH_FADE_START = 0.65`、
@@ -80,7 +92,7 @@ TOMOD 的规则是「同路径 + 不同内容才冲突，内容相同走引用�
   `[sshud] bar theme: skin|default`。
 - `hud_draw.hpp`：血条/数字/伤害/菜单颜色都走 `activeTheme()`；填充顶部 1px 高光；
   不再在 BOSS 条上方画名字。
-- 构建标记 `hud build: theme-v3`，用来确认实机加载的是带主题的版本。
+- 构建标记 `hud build: theme-v4 (game 1.1.33182)`，用来确认实机加载的是这一版。
 - 完整构建需要 `work/completionist/Completionist_Map-1.0.3.zip`（Thunderstore
   `Yoraiz0r/Completionist_Map/1.0.3`）生成 `collectibles.gen.h`（gitignore）。增量
   构建不会重新评估 `__has_include`，新增/删除该头文件后要 `make -C exl clean`。
@@ -111,7 +123,7 @@ make -C exl
 | `61-render-menu-text.py` | 面板中文 → `exl/assets/menu/*.png` | 仅改文字时手动跑，需要 Pillow + Noto Sans SC Bold |
 
 **每次重新生成偏移都要反汇编抽查几个 setter**（名字对不代表地址对）：例如 `set_EnemyType` 应是
-`str w1, [x0,#0xB8]`、`get/set_IsInvincible` 应是 `ldrb/strb [x0,#0x168]`，与 dump 的字段偏移一致；
+`str w1, [x0,#0xB8]`、`get/set_IsInvincible` 应是 `ldrb/strb [x0,#0x178]`（v1.1.33182；字段偏移以生成的 `offsets.h` 为准），与 dump 的字段偏移一致；
 `TakeDamage` 读写 `[x1+0x44]`（`DamageDealt`）与 `[x0+0xA8]`（`hp`）。
 
 ---
@@ -127,9 +139,12 @@ make -C exl
    地图的 `IconSet` 含托管指针，必须放栈上。
 5. **IMGUI 全局状态进出还原。** `ImguiStateGuard` 保存 / 还原 `GUI.color`、`contentColor`、label 字号与对齐，不影响游戏自己的 OnGUI。
 6. **测试红了先怀疑代码，不要改测试。**
-7. **皮肤模块必须排在 `subsdk8`，HUD 在 `subsdk9`。** 皮肤 IPS 的目标地址是
-   `main + 0x8A3A000 + hook_offset`；换序或改模块名之前先读 `docs/coexist-skin.md`，
-   并用实机日志里的模块表确认基址差。两个包的 `main.npdm` 必须逐字节相同。
+7. **皮肤模块必须排在 `subsdk8`，HUD 在 `subsdk9`。** v1.0.3 实测皮肤 IPS 的目标地址是
+   `main + 0x8A3A000 + hook_offset`；v1.1.33182 的推导值是
+   `main + 0x90AF000 + hook_offset`（`0x8A43000 + 0x66C000`），见
+   `docs/skin-port-1.1.33182.md`，仍需实机确认。换序或改模块名之前先读
+   `docs/coexist-skin.md`，并用实机日志里的模块表确认基址差。两个包的
+   `main.npdm` 必须逐字节相同。
 
 ---
 
@@ -189,10 +204,15 @@ make -C exl
 
 1. **NCA 压缩分区（固件 16+）**：nstool 不支持，报 hash 校验失败。用 `tools/ncaext`（LibHac）。LibHac 的 ExternalKeySet 存**加密** titlekey。
 2. **更新档 RomFS 是增量**：必须叠在 base 上重建，且方向是 `baseN.OpenFileSystemWithPatch(updN)`。曾经写反，
-   解出的是 v1.0.0 的 `global-metadata.dat`（16,261,740 字节；v1.0.3 为 17,153,796 字节），名字全对但所有 RVA 错位。
+   解出的是 v1.0.0 的 `global-metadata.dat`（16,261,740 字节；v1.0.3 为 17,153,796 字节；
+   v1.1.33182 为 18,155,568 字节），名字全对但所有 RVA 错位。
 3. **Il2CppDumper 自动搜索失败**：Unity 6 的 metadata image 数（78）与二进制 codeGenModules 数（80）不等。
    `find-il2cpp-registrations.py` 定位两个 registration 走手动模式，`20-dump-il2cpp.sh` 已自动化。
 4. **786 个 codegen 附加类型**（klassIndex ≥ typeDefs.Length）：`il2cppdumper-unity6.patch` 做逐类型容错与占位。
+5. **v1.1.33182 的 NSO MOD0 头是 RVA**：`.text+4` 指向的 `MOD0` 头位于 rodata，
+   Il2CppDumper 旧代码把它当成相对 `.text` 的文件偏移，段间空隙（v1.1 的 rodata 比 text
+   末尾高 0x54）会读到垃圾，`MapVATR` 抛 `Sequence contains no matching element`。
+   `il2cppdumper-unity6.patch` 现在先 `MapVATR(modOffset)` 再读 dynamic 偏移；v1.0.3 结果不变。
 
 其它：Il2CppDumper 运行需 `DOTNET_ROLL_FORWARD=LatestMajor`、输出目录必须先存在、`config.json` 的 `RequireAnyKey` 要设 `false`；
 macOS 自带 bash 3.2 会把全角括号当变量名字符（写 `${var}（`）；nstool 解不出分区时也返回 0，只能看产物。
@@ -217,7 +237,7 @@ macOS 自带 bash 3.2 会把全角括号当变量名字符（写 `${var}（`）�
 - 日志：`SD:/config/sshud/log.txt`，同时走 `svcOutputDebugString`。日志文本用英文（Ryujinx 按 ASCII 解码）。
 - 关键行：`build id ... -> match`、`hooks installed`、`map hooks installed: 571 collectibles`、`PlayMakerGUI ready`、
   `first OnGUI, drawing enabled`、`hit hm=... dmg ...`、`boss title shown`、`map: created=... visible=...`、`map profile us: ...`（前 6 次刷新的分段耗时）、`config: ...`、`save import/export ...`。
-- 实机必须装 v1.0.3 更新档，否则日志是 `MISMATCH, hooks not installed`。
+- 实机必须装 v1.1.33182 更新档，否则日志是 `MISMATCH, hooks not installed`。
 - **不要联网**（封号）。
 
 ---
@@ -239,7 +259,7 @@ macOS 自带 bash 3.2 会把全角括号当变量名字符（写 `${var}（`）�
 
 ## 其他机器接手需要的材料（都不在版本库里）
 
-1. `datas/`：base NSP、更新档 NSZ、`prod.keys`（自己主机导出）。
+1. `datas/`：base NSP、更新档（v1.1.33182 NSP）、`prod.keys`（自己主机导出）。
 2. devkitPro（`switch-dev`）、.NET 8+ SDK（`ncaext` 与 Il2CppDumper）。
 3. `vendor/`：`exlaunch`（`git clone --depth 1 https://github.com/shadowninja108/exlaunch.git vendor/exlaunch`）、
    `Il2CppDumper`（`00-setup.sh` 会拉）、`nstool`（05 脚本自动下载）。
@@ -249,6 +269,8 @@ macOS 自带 bash 3.2 会把全角括号当变量名字符（写 `${var}（`）�
 
 ## 下一步
 
+0. **实机验证 v1.1.33182**：日志应出现 `build id ... -> match` 与
+   `hud build: theme-v4 (game 1.1.33182)`，再抽查血条 / 地图标记 / BOSS 挑战。
 1. 实机确认 BOSS 条贴图外观，必要时调 `BOSS_BAR_HEIGHT` 与内缩比例。
 2. 用日志里的 `size` / `big` / `kills` 数据改进 BOSS 判定，减少大体型普通敌人误判。
 3. 补上 4 种 `CheckKind` 表达不了的收集物（需要运行时查 ToolItem / Materium / Memento 等状态）。

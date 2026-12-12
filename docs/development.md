@@ -95,20 +95,23 @@ export DEVKITPRO=/opt/devkitpro
 ```
 
 devkitPro 需要 `switch-dev`（`00-setup.sh` 会打印需要 sudo 的安装命令）。
+`.NET` 装在 `~/.dotnet` 但没加进 PATH 时，`05` / `20` 脚本会自动使用它并设置
+`DOTNET_ROOT`（ncaext 的 apphost 需要这个变量找 hostfxr）。
 
 ### 2. 从自己的游戏生成偏移（游戏每次更新后重跑）
 
 ```bash
 ./tools/05-unpack-container.sh --keys <prod.keys> <base.nsp> <update.nsz>   # → work/dump/
 ./tools/10-extract.sh work/dump        # 暂存 main.nso / global-metadata.dat，写 work/BUILD_ID，解压出 work/main.bin
-./tools/20-dump-il2cpp.sh              # Il2CppDumper（自动打 Unity 6 补丁、自动定位 registration）
+./tools/20-dump-il2cpp.sh              # Il2CppDumper（自动打 Unity 6 / SDK20 NSO 补丁、自动定位 registration）
 ./tools/30-gen-offsets.py --dump work/il2cpp/dump.cs --script work/il2cpp/script.json \
     --main-bin work/main.bin --build-id "$(cat work/BUILD_ID)"               # → exl/program/offsets.h
 ./tools/50-gen-collectibles.py         # 读 work/completionist/*.zip → exl/program/collectibles.gen.h
 ```
 
 - 漏了 `--build-id` 时 `SS_BUILD_ID_STR` 为空，运行时 Build ID 校验失败（日志 `MISMATCH`），不装任何 hook。
-- `50-gen-collectibles.py` 需要自己下载的 Completionist Map 包（v1.0.3，无 license，数据与生成物都不入库）。
+- `50-gen-collectibles.py` 需要自己下载的 Completionist Map 包（数据包 v1.0.3，无 license，数据与生成物都不入库；
+  游戏 v1.1.33182 暂时没有对应的数据更新）。
   没有 `collectibles.gen.h` 也能编译，只是地图标注关闭。
 - 完整构建必须 `work/completionist/Completionist_Map-1.0.3.zip` 存在；增量构建不会重新评估
   `__has_include`，增删该头文件后先 `make -C exl clean`。
@@ -127,7 +130,7 @@ make -C exl
 打包发布用的 zip（解压到 SD 根目录或交给 NX-Mod-Manager 均可，作者 cool）：
 
 ```bash
-./tools/70-package-release.sh 1.0.10  # → work/release/SilksongHUD-v1.0.10.zip
+./tools/70-package-release.sh 1.1.0   # → work/release/SilksongHUD-v1.1.0.zip
 ```
 
 皮肤共存包（需要原始皮肤包与 union npdm）：
@@ -179,7 +182,7 @@ make -C exl
 |---|---|---|
 | `05-unpack-container.sh` | NSP/NSZ/XCI → `work/dump/`（ExeFS 的 `main`、`main.npdm`，RomFS 的 `global-metadata.dat`） | RomFS 用 `tools/ncaext`（LibHac），见 HANDOFF |
 | `10-extract.sh` | 暂存文件、写 `work/BUILD_ID`、解压 `work/main.bin` | 用 `nsotool.py` |
-| `20-dump-il2cpp.sh` | Il2CppDumper → `work/il2cpp/{dump.cs,script.json}` | 自动打 `il2cppdumper-unity6.patch`，自动调 `find-il2cpp-registrations.py` |
+| `20-dump-il2cpp.sh` | Il2CppDumper → `work/il2cpp/{dump.cs,script.json}` | 自动打 `il2cppdumper-unity6.patch`（含 SDK20 NSO MOD0 头修复），自动调 `find-il2cpp-registrations.py` |
 | `30-gen-offsets.py` | → `exl/program/offsets.h` | 符号表在 `tools/targets.json`；共享泛型实例 / metadata 槽 / TypeInfo 槽由 `offsets_script.py` 从 `script.json` 取 |
 | `40-patch-npdm.py` | `make -C exl` 自动调用，原版 npdm 补 SVC 与 fs 权限 | 见 HANDOFF「exlaunch 坑」 |
 | `50-gen-collectibles.py` | Completionist Map 包 → `collectibles.gen.h`（571 条） | 数据无 license，不入库 |

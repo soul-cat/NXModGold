@@ -296,3 +296,108 @@ make -C tests test    → 全部通过（toggles 默认值 / 选项行键断言�
 - TOMOD 包只发商店：`work/tomod/SilksongHUD-v1.0.11-tomod.zip`，SHA-256
   `276EC2DF0E19F17A0F62AADE699DE2C6CBBEEF8635CC92FA53AA3C01CF8420B5`。
 - `main.npdm` 与 v1.0.10 相同，皮肤共存包继续沿用 v1.0.8 发布页上的那份，不用重发。
+
+---
+
+## 2026-12-12
+
+### feat(game): 适配 Silksong v1.1.33182（Build ID `CEF8A524ED1F33D8`）
+
+用 `[升级档v1.1.33182][010013C00E930800][中文][v786432][US][23.5.0].nsp` 重跑整条流水线：
+
+| 项 | v1.0.3 | v1.1.33182 |
+|---|---|---|
+| Build ID | `FC9EA4CCC955D579` | `CEF8A524ED1F33D8` |
+| `global-metadata.dat` | 17,153,796 | 18,155,568 |
+| 方法总数 | 249,313 | 265,067 |
+| `offsets.h` 符号 | 217 | 217（值全部更新） |
+| 主镜像大小 | `0x83CE000` | `0x8A43000` |
+
+**修复**
+
+- Il2CppDumper 的 SDK 20+ NSO 解析：`.text+4` 指向的 `MOD0` 头是模块内 RVA，
+  旧代码按 `.text` 文件偏移读取，v1.1 的 rodata 比 text 末尾高 `0x54`，
+  导致 `MapVATR` 抛 `Sequence contains no matching element`。
+  `tools/il2cppdumper-unity6.patch` 现在先 `MapVATR(modOffset)` 再读 dynamic 偏移；
+  v1.0.3 的 dump 输出保持不变。
+- 构建标记 `theme-v3` → `theme-v4 (game 1.1.33182)`。
+- `05-unpack-container.sh` / `20-dump-il2cpp.sh` 在 `dotnet` 不在 PATH 时自动使用
+  `~/.dotnet/dotnet` 并设置 `DOTNET_ROOT`，避免 ncaext 的 apphost 找不到 hostfxr。
+
+**验证**
+
+```
+make -C exl        → 构建通过
+make -C tests test → 全部通过
+```
+
+反汇编抽查：`set_EnemyType` = `str w1,[x0,#0xB8]`，`get/set_IsInvincible` = `[x0,#0x178]`，
+`TakeDamage` 读写 `[x1,#0x44]` / `[x0,#0xA8]`。**尚未实机验证。**
+
+**注意**
+
+- 皮肤共存 IPS 仍绑定旧 Build ID，v1.1.33182 上暂时不可用；旧共存包还带旧 `main.npdm`。
+- 收集物数据仍是 Completionist Map 1.0.3（571 条），BOSS 挑战表仍是 45 场，未随新版本扩充。
+
+### feat(skin): 皮肤共存移植到 v1.1.33182（实验）
+
+- 用 [SilkRuntime](https://github.com/nice2cu1/SilkRuntime) v1.1.0（GPL-2.0）源码重编译
+  `subsdk8`，地址表全部按新 dump 更新；补丁见 `tools/silkruntime-1.1.33182.patch`。
+- 新版皮肤模块基址推导：`0x8A43000 + 0x66C000 = 0x90AF000`（旧版
+  `0x83CE000 + 0x66C000 = 0x8A3A000`，两边都用实测/镜像大小核对过）。
+- 新增 `tools/86-gen-skin-ips.py` 与 `tools/skin-targets-1.1.33182.json`：
+  扫描新 main 的 `BL` 调用点，生成 174 条 IPS32 记录。SpriteRenderer 调用点
+  103 → 105，其余目标数量不变。
+- 修复运行时里第二处旧 Build ID（`skin_loader.cpp`）；新 `subsdk8` 已不含 `fc9ea4…`。
+- 产物（本地，未发布）：
+  - `work/release/SilksongSkin-coexist-v1.1.33182.zip`
+  - `work/tomod/SilksongSkin-coexist-v1.1.33182-tomod.zip`
+- 静态校验通过；**尚未实机验证**。细节见 `docs/skin-port-1.1.33182.md`。
+
+### fix(skin): 修复 libpng 只读段重定位导致的启动崩溃
+
+- 现象：装上新 `subsdk8` 后游戏在加载阶段崩溃（`2168-0002` Data Abort），HUD 日志
+  未重写；崩溃报告显示 `SilkModLoader` 基址为 `main + 0x90AF000`（与推导一致），
+  故障地址 `SilkModLoader + 0x51B70`，调用链 `saltynx_core → rtld`。
+- 根因：本地用 libpng 1.6.48 非 PIC 编译，GCC 把 1.6.47 新增的 `read_chunks[]`
+  函数指针表放进 `.rodata`，`.rela.dyn` 因此有 24 条重定位指向只读页；运行时
+  二次应用重定位时写入只读页触发 Data Abort。旧皮肤包（libpng < 1.6.47）和
+  HUD 的 rodata 重定位数都是 0，所以只有新皮肤包出问题。
+- 修复 1：libpng 加 `-fPIC` 重新编译（`read_chunks[]` 落入 `.data.rel.ro.local`），
+  重链运行时；`subsdk8` 的 rodata 重定位降为 0，IPS 不变。
+- 修复 2（第二次上机）：修完后游戏变成启动即“由于发生错误，软件已关闭”，且没有新
+  崩溃报告。原因是没有编 libpng 的 `arm/` 目录，AArch64 默认启用 NEON 优化，
+  `.rela.plt` 留下 4 个未定义符号（`png_do_expand_palette_rgb8_neon` 等），rtld
+  解析导入时直接终止进程。给 libpng 加 `-DPNG_ARM_NEON_OPT=0` 走纯 C，`.rela.plt`
+  被完全消除，399 条重定位全部落在 `.data`，段 SHA-256 与 NSO 头一致。
+- 新产物（本地）：
+  - `subsdk8` 271,653 B，SHA-256 `4C21969A9918758A6E8A94E2D99B06CBFFE3106FA9473DECB29C4B1FFD5EC12D`
+  - `work/release/SilksongSkin-coexist-v1.1.33182.zip` `1508033615F92F604ACD1B7E628E51436A781209DCDF998917785A073BF12D8A`
+  - `work/tomod/SilksongSkin-coexist-v1.1.33182-tomod.zip` `D2648F8F1FDF566FD5FD1B33F686A9D6A1D6C7BB4AF8A8255591C437C33A1544`
+  - IPS 仍为 `55D70CA6CEC8B8D60DB64749E43ABE49A249ABE159829A8AA803B5FC47592362`（174 条 / 1749 B）
+- 已通过 FTP 更新到实机 SD，待复测。
+
+### release: v1.1.0
+
+- GitHub 发布页只挂标准包：`work/release/SilksongHUD-v1.1.0.zip`，SHA-256
+  `6D43AA8EBC98213BBCFDF526E07567F8F69ED704174FB6DBAF61F1B7A04467FE`。
+- TOMOD 包只发商店：`work/tomod/SilksongHUD-v1.1.0-tomod.zip`，SHA-256
+  `A50577B693405E786EA20040D43FB77BA054E7073764C090E0F7F0345B62E306`。
+- `subsdk9` SHA-256 `A150A9BC56434C34E430ECEF3F2FD714DE28502C291CAB3BCB710E102494EAC9`；
+  `main.npdm` SHA-256 `9DB5D5BBFD931BFC4B5E06C42743E94CA21F129B419FEFF07A84C836446EB633`。
+- 皮肤共存包本次不发布：v1.1.33182 暂不支持皮肤共存（详见下一条）。
+
+### fix(skin): v1.1.33182 皮肤共存暂不可用
+
+- 实机 A/B：只装皮肤模块（`subsdk8`）能进游戏，但皮肤不生效；加上重算后的 IPS，
+  游戏在启动阶段退出。
+- 已排除：IPS 记录偏移（Atmosphère 减 `0x100`）、IPS32 格式、模块基址
+  `main + 0x90AF000`、NSO 段哈希、`.rela.dyn` / `.rela.plt` 重定位与导入符号。
+- 已修复但仍未解决启动退出的两个确定性问题：libpng `read_chunks[]` 落在 `.rodata`
+  （`-fPIC`）、libpng NEON 未定义导入（`-DPNG_ARM_NEON_OPT=0`）。
+- 结论：v1.1.0 只发布 HUD 单装包；README / usage / release 说明统一改为
+  “v1.1.33182 暂不支持皮肤共存”。实验包保留在 `work/` 本地，不发布。
+- 新增内容静态评估：Barnacle Bay 的小怪均带 `HealthManager`，会显示头顶血条；
+  6 个新 BOSS 均调用 `DisplayBossTitle` 且血量 > 105，会显示 BOSS 条；新 BOSS 的
+  FSM 只有 `P2 HP…` 阈值、没有 `P1 HP`，分段整场条不启用，退回实时血量显示。
+  **新增内容尚未实机验证。**

@@ -234,7 +234,12 @@ fi
 
 step "定位 dotnet（ncaext 依赖 .NET 8+）"
 DOTNET_BIN="$(command -v dotnet || true)"
-if [ -z "$DOTNET_BIN" ] && [ -x "$HOME/.dotnet/dotnet" ]; then DOTNET_BIN="$HOME/.dotnet/dotnet"; fi
+if [ -z "$DOTNET_BIN" ] && [ -x "$HOME/.dotnet/dotnet" ]; then
+  DOTNET_BIN="$HOME/.dotnet/dotnet"
+  # apphost（ncaext）靠 DOTNET_ROOT 找 hostfxr；只在 PATH 里加 dotnet 不够。
+  export DOTNET_ROOT="$HOME/.dotnet"
+  export PATH="$HOME/.dotnet:$PATH"
+fi
 [ -n "$DOTNET_BIN" ] || die "未找到 dotnet。免 sudo 安装：curl -sSL https://dot.net/v1/dotnet-install.sh | bash -s -- --channel 8.0 --install-dir ~/.dotnet"
 
 TITLEKEYS="$CONT/title.keys"

@@ -13,7 +13,14 @@ REPO="$(cd "$(dirname "$0")/.." && pwd)"
 WORK="$REPO/work"
 OUT="$WORK/il2cpp"
 
-command -v dotnet >/dev/null || die "未找到 dotnet。跑 ./tools/00-setup.sh，或 brew install --cask dotnet-sdk"
+if ! command -v dotnet >/dev/null 2>&1; then
+  if [ -x "$HOME/.dotnet/dotnet" ]; then
+    export DOTNET_ROOT="$HOME/.dotnet"
+    export PATH="$HOME/.dotnet:$PATH"
+  else
+    die "未找到 dotnet。跑 ./tools/00-setup.sh，或 brew install --cask dotnet-sdk"
+  fi
+fi
 
 # Il2CppDumper 内部会解压 LZ4 NSO，所以直接喂原始 main.nso 即可，
 # 不需要先用 hactool/nstool 解压。

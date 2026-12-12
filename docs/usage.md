@@ -93,6 +93,10 @@ BOSS 表的来源与调研方法（`tools/80-scan-boss-scenes.py`、`tools/81-du
 
 ## 皮肤主题与共存
 
+> **v1.1.33182 暂不支持皮肤共存。** 新版皮肤运行时和 IPS 虽已重建，但实机测试中
+> 应用 IPS 后游戏会在启动阶段退出；不装 IPS 时皮肤也不会生效。这一版只发布 HUD 单装包，
+> 请不要同时安装皮肤 Mod。下面的共存方案仅适用于 v1.0.3。
+
 皮肤 Mod（SilkModLoader）同样占用 `exefs/subsdk9` + `main.npdm`，原始包不能和本 Mod 直接共存。
 商店里的[丝之歌 × 星见雅皮肤（HUD 共存版）](https://tomod.cn/mods/1661)只改了容器布局：
 
@@ -126,13 +130,14 @@ TOMOD 的规则是「同路径 + 不同内容才冲突」，所以两个包的 `
 `SD:/config/sshud/log.txt`，每次启动覆盖。排查时先看这几行：
 
 - `build id ... -> match` / `MISMATCH, hooks not installed`
-- `hud build: theme-v3` 与 `bar theme: skin|default`
+- `hud build: theme-v4 (game 1.1.33182)` 与 `bar theme: skin|default`
 - `hooks installed`、`map hooks installed: 571 collectibles`
 - `map: created=... visible=...`
 
 ## 已知限制
 
-- 只支持游戏 v1.0.3（Build ID `FC9EA4CCC955D579`）；其它版本 HUD 不安装，游戏照常运行。
+- 只支持游戏 v1.1.33182（Build ID `CEF8A524ED1F33D8`）；其它版本 HUD 不安装，游戏照常运行。
+- v1.1.33182 暂不支持与皮肤 Mod（SilkModLoader）共存，请只安装 HUD。
 - 图标依赖已载入的资源，个别收集物可能退回圆点。
 - 部分收集物（需要运行时查工具 / 典藏 / 纪念品状态的）暂未收录。
 - BOSS 判定只看最大血量，大体型普通敌人也可能被当成 BOSS。
