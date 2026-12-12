@@ -386,6 +386,8 @@ make -C tests test → 全部通过
 - `subsdk9` SHA-256 `A150A9BC56434C34E430ECEF3F2FD714DE28502C291CAB3BCB710E102494EAC9`；
   `main.npdm` SHA-256 `9DB5D5BBFD931BFC4B5E06C42743E94CA21F129B419FEFF07A84C836446EB633`。
 - 皮肤共存包本次不发布：v1.1.33182 暂不支持皮肤共存（详见下一条）。
+- TOMOD 已更新「丝之歌 血条与地图 HUD」：内部版本 5，适配版本改为 `1.1.33182`，
+  描述注明本版只支持 HUD 单装、暂不支持皮肤 Mod 共存。
 
 ### fix(skin): v1.1.33182 皮肤共存暂不可用
 
